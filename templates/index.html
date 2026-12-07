@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My To-Dos — Flask To-Do App</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="wrap">
+    <h1>My To-Dos</h1>
+    <p class="sub">{{ done }} of {{ total }} done</p>
+
+    <form action="{{ url_for('add') }}" method="post" class="add-form">
+      <input type="text" name="title" placeholder="Add a new task..." required maxlength="200" autofocus>
+      <button type="submit">Add</button>
+    </form>
+
+    <nav class="filters">
+      <a href="{{ url_for('index') }}" class="{{ 'on' if filter == 'all' else '' }}">All</a>
+      <a href="{{ url_for('index', filter='active') }}" class="{{ 'on' if filter == 'active' else '' }}">Active</a>
+      <a href="{{ url_for('index', filter='done') }}" class="{{ 'on' if filter == 'done' else '' }}">Done</a>
+    </nav>
+
+    {% if tasks %}
+    <ul class="tasks">
+      {% for task in tasks %}
+      <li class="{{ 'done' if task.done else '' }}">
+        <form action="{{ url_for('toggle', task_id=task.id) }}" method="post">
+          <button type="submit" class="check" title="Mark done / not done">{{ '✓' if task.done else '○' }}</button>
+        </form>
+        <span class="title">{{ task.title }}</span>
+        <form action="{{ url_for('delete', task_id=task.id) }}" method="post">
+          <button type="submit" class="del" title="Delete">✕</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">No tasks here yet — add one above.</p>
+    {% endif %}
+  </main>
+</body>
+</html>
